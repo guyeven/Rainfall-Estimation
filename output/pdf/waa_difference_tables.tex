@@ -1,0 +1,64 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{caption}
+
+\title{Wet-Antenna Attenuation Difference by Link Length}
+\author{Rainfall Estimation Benchmark}
+\date{26 November 2026}
+
+\begin{document}
+\maketitle
+
+For each link, we compare the combined wet-antenna attenuation (WAA) assigned by the correction's uniform-rain model with the combined WAA simulated from ground-truth rain at the two endpoints. Let $R_{\mathrm{eq}}$ be the corrected uniform equivalent rain rate, $R_a$ and $R_b$ the ground-truth endpoint rain rates, and $A_a(R;f)$ the modeled WAA for one antenna at link frequency $f$. The signed difference is
+\[
+\Delta_{\mathrm{WAA}} = 2A_a(R_{\mathrm{eq}};f) - \bigl[A_a(R_a;f)+A_a(R_b;f)\bigr].
+\]
+A positive difference means the uniform-rate model assigns more combined WAA than the endpoint-ground-truth model. We pool individual links from all 200 patches (100 winter and 100 summer) within each length bin, then calculate the mean and sample standard deviation across links. Zero-length records are excluded.
+
+\begin{table}[ht]
+\centering
+\caption{Per-link signed difference in combined WAA, grouped by link-length bin. The entries are the mean and sample standard deviation of $\Delta_{\mathrm{WAA}}$ in dB across all pooled nonzero-length links in each bin.}
+\label{tab:waa-difference}
+\begin{tabular}{lrrr}
+\toprule
+Link length (km) & Number of links & Mean difference (dB) & SD (dB) \\
+\midrule
+$[0,1)$   & 57,747 & 0.00151 & 0.02482 \\
+$[1,2)$   & 77,388 & 0.00553 & 0.04910 \\
+$[2,4)$   & 75,568 & 0.01441 & 0.08823 \\
+$[4,8)$   & 47,970 & 0.03623 & 0.15037 \\
+$[8,16)$  & 11,777 & 0.08516 & 0.24045 \\
+$[16,24]$ & 769    & 0.13685 & 0.29094 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the length-normalized comparison, we first divide each link's difference by that link's own geometric length $L_\ell$ in kilometres, and then pool and summarize those per-link values within each bin:
+\[
+\Delta_{\mathrm{WAA},\ell}^{\mathrm{per\ km}} = \frac{\Delta_{\mathrm{WAA},\ell}}{L_\ell}.
+\]
+Thus the table is not formed by dividing a bin's mean by a representative bin length.
+
+\begin{table}[ht]
+\centering
+\caption{Per-link-length-normalized difference in combined WAA. Each link's $\Delta_{\mathrm{WAA}}$ is divided by its geometric length before computing the mean and sample standard deviation in dB/km across pooled links in each bin.}
+\label{tab:waa-difference-per-km}
+\begin{tabular}{lrrr}
+\toprule
+Link length (km) & Number of links & Mean difference (dB/km) & SD (dB/km) \\
+\midrule
+$[0,1)$   & 57,747 & 0.00175 & 0.05726 \\
+$[1,2)$   & 77,388 & 0.00381 & 0.03429 \\
+$[2,4)$   & 75,568 & 0.00491 & 0.03055 \\
+$[4,8)$   & 47,970 & 0.00653 & 0.02729 \\
+$[8,16)$  & 11,777 & 0.00795 & 0.02261 \\
+$[16,24]$ & 769    & 0.00774 & 0.01642 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
