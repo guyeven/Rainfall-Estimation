@@ -1,0 +1,69 @@
+# Vertical-polarization noisy robustness run for the summer 100 patches.
+# Run from the repository root with noisy_simulation_batch.py.
+input:
+  est_dir: "vertical_noise_free/summer_est_dir"
+  gt_dir: "/Users/isoto/Projects/Rainfall-Estimation/Compute-Link-Attenuations/June2023HundredPatches/gt_dir"
+  file_pattern: "est_input_*.json"
+  recursive: false
+
+noisy_simulation:
+  output_dir: "runs/vertical_noisy_summer_leijnse_0p1db"
+  resolution_db: 0.1
+  correction:
+    max_rain_mmph: 500.0
+  film:
+    gamma: 2.06e-5
+    delta: 0.24
+    antenna_index: "(1.73+0.014j)"
+    antenna_thickness_m: 0.001
+    temperature_k: 293.0
+
+parallel:
+  patch_workers: 1
+
+# Re-running skips solver outputs that are already complete.
+resume: true
+
+solvers:
+  idw:
+    name: "idw_vertical_noisy_summer"
+    label: "IDW Vertical noisy summer"
+    type: "idw"
+    module: "cml_attenuation.idw_baseline"
+    out_dir: "runs/solutions/sol_dir_idw_vertical_noisy_summer"
+    idw:
+      r_max_m: 15000.0
+      power: 2.0
+      eps_m: 1.0
+      default_value: 0.0
+
+  convex:
+    name: "convex_vertical_noisy_summer"
+    label: "Convex Solver Vertical noisy summer"
+    type: "lbfgsb"
+    module: "cml_attenuation.solvers.solve_rain_lbfgsb_normalized_ildw_multipliers_virtual_convex"
+    out_dir: "runs/solutions/sol_dir_convex_vertical_noisy_summer"
+    optimization:
+      epsilon: 0.01
+      maxiter: 2000
+      rain_init:
+        mode: fixed
+        value: 0.6
+        multiplier: 2.0
+      R0_from_ILDW: false
+      R0_from_IDW: false
+      R0: 0.6
+      num_atten: 1.0
+      num_1d: 1.0
+      num_2d: 0.5
+      num_total: 1.0
+      num_total_divide_by_num_pixels: true
+    tolerances:
+      ftol: 1.0e-06
+      gtol: 1.0e-06
+      maxls: 20
+    idw:
+      r_max_m: 15000.0
+      power: 2.0
+      eps_m: 1.0
+      default_value: 0.0
